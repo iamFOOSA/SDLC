@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 900" width="1150" height="900" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="act-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e293b"/>
+    </marker>
+    <filter id="act-shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1150" height="900" fill="#ffffff"/>
+
+  <!-- Title bar -->
+  <rect x="25" y="15" width="1100" height="40" rx="6" fill="#0f172a"/>
+  <text x="575" y="40" fill="#f8fafc" font-size="15" font-weight="bold" text-anchor="middle">Диаграмма деятельности: Приемка, расчет выдержки и сохранение вина в погребе</text>
+
+  <!-- Swimlane Header Backgrounds -->
+  <!-- Lane 1: Owner (0..230) -->
+  <rect x="25" y="65" width="220" height="35" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="135" y="88" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle">Владелец коллекции</text>
+  <line x1="245" y1="65" x2="245" y2="880" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Lane 2: UI (245..465) -->
+  <rect x="245" y="65" width="220" height="35" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="355" y="88" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle">Интерфейс (UI View)</text>
+  <line x1="465" y1="65" x2="465" y2="880" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Lane 3: WineService (465..695) -->
+  <rect x="465" y="65" width="230" height="35" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="580" y="88" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle">Сервис WineService</text>
+  <line x1="695" y1="65" x2="695" y2="880" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Lane 4: AgingCalculator (695..915) -->
+  <rect x="695" y="65" width="220" height="35" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="805" y="88" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle">AgingCalculator</text>
+  <line x1="915" y1="65" x2="915" y2="880" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Lane 5: WineRepository (915..1125) -->
+  <rect x="915" y="65" width="210" height="35" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="1020" y="88" fill="#0f172a" font-size="13" font-weight="bold" text-anchor="middle">WineRepository (JSON)</text>
+  <rect x="25" y="65" width="1100" height="815" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+
+  <!-- ================= FLOW ELEMENTS ================= -->
+  <!-- Initial Node in Lane 1 -->
+  <circle cx="135" cy="125" r="14" fill="#0f172a"/>
+
+  <!-- Action 1 (Lane 1): Ввод параметров бутылки -->
+  <rect x="45" y="160" width="180" height="44" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" filter="url(#act-shadow)"/>
+  <text x="135" y="179" fill="#0f172a" font-size="11" font-weight="600" text-anchor="middle">Ввод данных бутылки</text>
+  <text x="135" y="194" fill="#334155" font-size="10" text-anchor="middle">(наименование, винтаж, ячейка)</text>
+
+  <line x1="135" y1="139" x2="135" y2="160" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+
+  <!-- Action 2 (Lane 2): Первичная валидация UI -->
+  <rect x="270" y="160" width="170" height="44" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" filter="url(#act-shadow)"/>
+  <text x="355" y="179" fill="#0369a1" font-size="11" font-weight="600" text-anchor="middle">Проверка заполненности</text>
+  <text x="355" y="194" fill="#0369a1" font-size="10" text-anchor="middle">обязательных полей</text>
+
+  <line x1="225" y1="182" x2="270" y2="182" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+
+  <!-- Decision 1 (Lane 2): Поля валидны? -->
+  <polygon points="355,235 395,255 355,275 315,255" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+  <line x1="355" y1="204" x2="355" y2="235" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+
+  <!-- Guard [Некорректно]: назад в Lane 1 -->
+  <path d="M 315 255 L 135 255 L 135 204" fill="none" stroke="#ef4444" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <text x="210" y="248" fill="#b91c1c" font-size="10" font-weight="bold">[Ошибки ввода]</text>
+
+  <!-- Guard [Валидно]: в Lane 3 (WineService) -->
+  <line x1="395" y1="255" x2="490" y2="255" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <text x="440" y="248" fill="#15803d" font-size="10" font-weight="bold">[Валидно]</text>
+
+  <!-- Action 3 (Lane 3): Создание сущности WineItem -->
+  <rect x="490" y="233" width="180" height="44" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" filter="url(#act-shadow)"/>
+  <text x="580" y="252" fill="#14532d" font-size="11" font-weight="600" text-anchor="middle">Создание сущности WineItem</text>
+  <text x="580" y="267" fill="#14532d" font-size="10" text-anchor="middle">(генерация UUID, статус NEW)</text>
+
+  <!-- FORK BAR (Разветвление параллельных действий в Lane 3, 4, 5) -->
+  <line x1="580" y1="277" x2="580" y2="310" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <rect x="520" y="310" width="460" height="7" rx="3" fill="#0f172a"/>
+  <text x="510" y="305" fill="#475569" font-size="9" font-weight="bold">&lt;&lt;fork&gt;&gt;</text>
+
+  <!-- Parallel Branch A: Lane 4 (AgingCalculator) - расчет плато -->
+  <line x1="805" y1="317" x2="805" y2="350" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <rect x="715" y="350" width="180" height="50" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#act-shadow)"/>
+  <text x="805" y="370" fill="#5b21b6" font-size="11" font-weight="600" text-anchor="middle">Расчет окна выдержки</text>
+  <text x="805" y="386" fill="#5b21b6" font-size="10" text-anchor="middle">[readyDate, peakDate, expDate]</text>
+
+  <!-- Parallel Branch B: Lane 3/5 (WineRepository) - проверка коллизии ячейки -->
+  <line x1="580" y1="317" x2="580" y2="350" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <rect x="490" y="350" width="180" height="50" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" filter="url(#act-shadow)"/>
+  <text x="580" y="370" fill="#78350f" font-size="11" font-weight="600" text-anchor="middle">Запрос топологии полок</text>
+  <text x="580" y="386" fill="#78350f" font-size="10" text-anchor="middle">isCellOccupied(location)</text>
+
+  <!-- JOIN BAR (Слияние) -->
+  <line x1="805" y1="400" x2="805" y2="440" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <line x1="580" y1="400" x2="580" y2="440" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <rect x="520" y="440" width="340" height="7" rx="3" fill="#0f172a"/>
+  <text x="510" y="435" fill="#475569" font-size="9" font-weight="bold">&lt;&lt;join&gt;&gt;</text>
+
+  <!-- Decision 2: Ячейка свободна? -->
+  <line x1="580" y1="447" x2="580" y2="475" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <polygon points="580,475 620,495 580,515 540,495" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+
+  <!-- Guard [Ячейка занята]: уведомление в UI и выбор другой ячейки -->
+  <path d="M 540 495 L 355 495 L 355 530" fill="none" stroke="#ef4444" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <text x="430" y="488" fill="#b91c1c" font-size="10" font-weight="bold">[Ячейка занята]</text>
+
+  <rect x="270" y="530" width="170" height="44" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="355" y="549" fill="#991b1b" font-size="11" font-weight="600" text-anchor="middle">Отображение предупреждения</text>
+  <text x="355" y="564" fill="#991b1b" font-size="10" text-anchor="middle">о коллизии ячейки</text>
+  <path d="M 270 552 L 135 552 L 135 204" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#act-arrow)"/>
+
+  <!-- Guard [Ячейка свободна]: переход к присвоению статуса и сохранению -->
+  <line x1="580" y1="515" x2="580" y2="550" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <text x="595" y="535" fill="#15803d" font-size="10" font-weight="bold">[Ячейка свободна]</text>
+
+  <!-- Action (Lane 3): Назначение статуса AGING / CELLAR_PLACED -->
+  <rect x="490" y="550" width="180" height="46" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" filter="url(#act-shadow)"/>
+  <text x="580" y="569" fill="#14532d" font-size="11" font-weight="600" text-anchor="middle">Установка статуса AGING</text>
+  <text x="580" y="584" fill="#14532d" font-size="10" text-anchor="middle">и привязка дат плато</text>
+
+  <!-- Action (Lane 5): Атомарное сохранение в JSON (Two-phase write) -->
+  <path d="M 670 573 L 940 573" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <rect x="940" y="550" width="165" height="50" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5" filter="url(#act-shadow)"/>
+  <text x="1022" y="568" fill="#1e3a8a" font-size="11" font-weight="600" text-anchor="middle">Атомарная запись</text>
+  <text x="1022" y="584" fill="#1e3a8a" font-size="10" text-anchor="middle">(atomic move *.json.tmp)</text>
+
+  <!-- Confirmation message back to UI -->
+  <path d="M 1022 600 L 1022 650 L 440 650" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <rect x="270" y="628" width="170" height="44" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5" filter="url(#act-shadow)"/>
+  <text x="355" y="647" fill="#14532d" font-size="11" font-weight="600" text-anchor="middle">Отображение карточки</text>
+  <text x="355" y="662" fill="#14532d" font-size="10" text-anchor="middle">успешного добавления</text>
+
+  <!-- Notification to Owner -->
+  <path d="M 270 650 L 135 650 L 135 690" fill="none" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <rect x="50" y="690" width="170" height="44" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" filter="url(#act-shadow)"/>
+  <text x="135" y="709" fill="#0f172a" font-size="11" font-weight="600" text-anchor="middle">Размещение бутылки</text>
+  <text x="135" y="724" fill="#334155" font-size="10" text-anchor="middle">в физической ячейке</text>
+
+  <!-- Final Node -->
+  <line x1="135" y1="734" x2="135" y2="780" stroke="#1e293b" stroke-width="1.5" marker-end="url(#act-arrow)"/>
+  <circle cx="135" cy="795" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="135" cy="795" r="8" fill="#0f172a"/>
+
+</svg>
