@@ -1,0 +1,59 @@
+@startuml
+autonumber
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica, Arial, sans-serif"
+skinparam shadowing true
+
+title Диаграмма последовательности — Регистрация вина и двухфазное сохранение
+
+actor "Владелец коллекции\n(Cellar Owner)" as Owner
+participant "UI View\n:WineVaultUI" as UI
+participant "Сервис\n:WineService" as WS
+participant "Калькулятор\n:AgingCalculator" as Calc
+participant "Репозиторий\n:WineRepository" as Repo
+participant "Файловая система\n:FileSystem" as FS
+
+Owner -> UI : submitNewBottle(dto)
+activate UI
+note over Owner, UI : {10..100 ms}
+
+UI -> WS : registerWine(dto)
+activate WS
+
+WS -> WS : validateDto(dto)
+
+WS -> Calc : calculateDrinkingWindow(variety, vintage, type)
+activate Calc
+Calc --> WS : DrinkingWindow[readyDate, peakDate, expDate]
+deactivate Calc
+
+alt ячейка свободна && валидные координаты
+    WS -> Repo : isLocationOccupied(location)
+    activate Repo
+    Repo --> WS : false (ячейка свободна)
+    deactivate Repo
+
+    WS -> Repo : save(wineItem)
+    activate Repo
+    
+    ref over Repo, FS : AtomicFilePersistence (writeTmp -> atomicMove)
+    
+    Repo --> WS : savedWineItem (UUID)
+    deactivate Repo
+
+    WS --> UI : WineRegistrationResult(SUCCESS)
+    UI --> Owner : renderSuccessCard(wineItem)
+
+    WS -[#7C3AED]-> UI : <<async>> notifyAgingScheduler(wineId, peakDate)
+else коллизия ячейки / невалидный винтаж
+    WS -> Repo : isLocationOccupied(location)
+    activate Repo
+    Repo --> WS : true (ячейка занята)
+    deactivate Repo
+
+    WS --> UI : throw CellCollisionException(location)
+    deactivate WS
+    UI --> Owner : showError("Ячейка уже занята")
+    deactivate UI
+end
+@enduml

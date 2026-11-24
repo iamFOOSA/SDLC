@@ -1,0 +1,51 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica, Arial, sans-serif"
+skinparam shadowing true
+
+title Диаграмма деятельности (Activity Diagram) — Приемка вина и размещение в погребе
+
+|#F1F5F9|Владелец коллекции|
+start
+:Ввод данных бутылки\n(наименование, сорт, винтаж, ячейка);
+
+|#F8FAFC|Интерфейс (UI)|
+:Проверка заполненности\nобязательных полей;
+if (Поля валидны?) then ([Да])
+    |#EFF6FF|Сервис WineService|
+    :Создание сущности WineItem\n(UUID, статус PURCHASED);
+    
+    fork
+        |#FEF3C7|Калькулятор AgingCalculator|
+        :Расчет плато зрелости\n(readyDate, peakDate, expDate);
+    fork again
+        |#F0FDF4|Репозиторий WineRepository|
+        :Проверка занятости ячейки\nisLocationOccupied(coords);
+    end fork
+
+    |#EFF6FF|Сервис WineService|
+    if (Ячейка свободна?) then ([Да])
+        :Установка статуса AGING\nи привязка дат плато;
+        |#F0FDF4|Репозиторий WineRepository|
+        :Запись во временный файл\n(wine_catalog.json.tmp);
+        :Атомарное переименование\n(atomic move -> .json);
+        |#F8FAFC|Интерфейс (UI)|
+        :Отображение карточки вина\nв каталоге;
+        |#F1F5F9|Владелец коллекции|
+        :Физическое размещение\nбутылки в ячейку;
+        stop
+    else ([Коллизия])
+        |#F8FAFC|Интерфейс (UI)|
+        :Отображение ошибки:\nЯчейка уже занята;
+        |#F1F5F9|Владелец коллекции|
+        :Корректировка координат ячейки;
+        detach
+    endif
+else ([Ошибки ввода])
+    |#F8FAFC|Интерфейс (UI)|
+    :Подсветка некорректных полей;
+    |#F1F5F9|Владелец коллекции|
+    :Повторный ввод данных;
+    detach
+endif
+@enduml

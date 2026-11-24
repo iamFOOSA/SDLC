@@ -1,0 +1,87 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam handwritten false
+skinparam packageStyle rectangle
+skinparam shadowing true
+skinparam defaultFontName "Helvetica, Arial, sans-serif"
+
+skinparam actor {
+    BackgroundColor #F1F5F9
+    BorderColor #0F172A
+}
+
+skinparam usecase {
+    BackgroundColor #F0FDF4
+    BorderColor #16A34A
+    ArrowColor #334155
+}
+
+left to right direction
+
+title Диаграмма вариантов использования (Use Case) — WineVault
+
+actor "Владелец коллекции
+(Cellar Owner)" as Owner
+note bottom of Owner
+  Первичный актор:
+  полный контроль погреба,
+  учет вин и инвентаризация
+end note
+
+actor "Гость / Сомелье
+(Sommelier / Guest)" as Guest
+note bottom of Guest
+  Вторичный актор:
+  поиск вин, карточки,
+  подбор к блюдам
+end note
+
+actor "Таймер системы
+<<service / timer>>" as Clock
+note bottom of Clock
+  Временной актор:
+  ежедневная проверка
+  сроков выдержки (clockTick)
+end note
+
+Owner --|> Guest
+
+rectangle "Система WineVault (System Boundary)" {
+    usecase "Регистрация нового вина
+(UC-01)" as UC1
+    usecase "Валидация атрибутов вина" as UC_Val
+    usecase "Назначение ячейки погреба
+(UC-02)" as UC2
+    usecase "Контроль коллизий ячеек" as UC_Coll
+    usecase "Мониторинг сроков выдержки
+(UC-03)" as UC3
+    usecase "Расчет плато зрелости" as UC_Plateau
+    usecase "Оповещение о пике/увядании" as UC_Alert
+    usecase "Фильтрация и подбор вин
+(UC-04)" as UC4
+    usecase "Подбор вина к блюду" as UC_Pairing
+    usecase "Фиксация распития бутылки
+(UC-05)" as UC5
+    usecase "Внесение дегустационной заметки" as UC_Note
+    usecase "Экспорт и резервная копия
+(UC-06)" as UC6
+
+    Owner --> UC1
+    Owner --> UC2
+    Owner --> UC3
+    Owner --> UC5
+    Owner --> UC6
+    Guest --> UC4
+
+    Clock --> UC3 : <<trigger / daily>>
+
+    UC1 ..> UC_Val : <<include>>
+    UC2 ..> UC_Coll : <<include>>
+    UC3 ..> UC_Plateau : <<include>>
+
+    UC_Alert ..> UC3 : <<extend>>
+    UC_Note ..> UC5 : <<extend>>
+    
+    UC_Pairing --|> UC4
+}
+@enduml

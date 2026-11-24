@@ -1,0 +1,66 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Helvetica, Arial, sans-serif"
+skinparam shadowing true
+
+title Диаграмма состояний (State Machine) — Жизненный цикл бутылки вина (WineItem)
+
+[*] --> PURCHASED : registerBottle()
+
+state PURCHASED {
+    PURCHASED : entry / assignUUID()
+    PURCHASED : entry / status = PURCHASED
+    PURCHASED : do / awaitStorageAssignment()
+}
+
+PURCHASED --> CELLAR_PLACED : assignLocation(coords)\n[isCellFree(coords)] / lockCell()
+
+state CELLAR_PLACED {
+    CELLAR_PLACED : entry / bindCoordinates(shelf, row, pos)
+    CELLAR_PLACED : exit / logPlacementEvent()
+}
+
+CELLAR_PLACED --> AGING : initAging() / calculatePlateau()
+
+state AGING {
+    AGING : entry / scheduleTimerCheck()
+    AGING : do / trackDailyAge()
+    AGING : exit / notifyApproachingPeak()
+}
+
+AGING --> AT_PEAK : clockTick()\n[curDate >= peakStartDate && curDate <= peakEndDate]\n/ emitPeakAlert()
+
+state AT_PEAK {
+    AT_PEAK : entry / highlightInCatalog()
+    AT_PEAK : do / recommendFoodPairings()
+    AT_PEAK : exit / clearPeakFlag()
+}
+
+AT_PEAK --> OVERDUE : clockTick()\n[curDate > peakEndDate]\n/ emitOverdueWarning()
+
+state OVERDUE {
+    OVERDUE : entry / setStatusOverdue()
+    OVERDUE : do / markUrgentConsumption()
+}
+
+AT_PEAK --> CONSUMED : consumeBottle() [optimal] / releaseCell()
+AGING --> CONSUMED : consumeEarly() / releaseCell()
+OVERDUE --> CONSUMED : consumeOverdue() / releaseCell()
+
+state CONSUMED {
+    CONSUMED : entry / setConsumptionDate(now)
+    CONSUMED : entry / cellLocation = null
+    CONSUMED : do / promptForTastingNote()
+}
+
+CONSUMED --> CONSUMED : addTastingNote(note)\n/ attachScore()
+
+CONSUMED --> ARCHIVED : archiveBottle() / moveToHistory()
+
+state ARCHIVED {
+    ARCHIVED : entry / markReadOnly()
+    ARCHIVED : do / retainForAnalytics()
+}
+
+ARCHIVED --> [*] : purge() / removeRecord()
+@enduml
