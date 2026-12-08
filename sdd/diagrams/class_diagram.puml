@@ -1,0 +1,169 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+skinparam shadowing true
+skinparam defaultFontName "Helvetica, Arial, sans-serif"
+skinparam packageStyle rectangle
+
+title Диаграмма классов (Class Diagram) — Система WineVault
+
+package "by.bsuir.winevault.model" #F8FAFC {
+    enum BottleStatus <<enumeration>> {
+        PURCHASED
+        CELLAR_PLACED
+        AGING
+        AT_PEAK
+        OVERDUE
+        CONSUMED
+        ARCHIVED
+    }
+
+    enum WineType <<enumeration>> {
+        RED
+        WHITE
+        ROSE
+        SPARKLING
+        DESSERT
+        FORTIFIED
+    }
+
+    enum SweetnessLevel <<enumeration>> {
+        DRY
+        SEMI_DRY
+        SEMI_SWEET
+        SWEET
+    }
+
+    class CellarLocation {
+        - zone : String
+        - shelf : int
+        - row : int
+        - position : int
+        + <<create>> CellarLocation(zone : String, shelf : int, row : int, pos : int)
+        + toCoordinateString() : String
+        + equals(o : Object) : boolean
+    }
+
+    class TastingNote {
+        - tastingDate : LocalDate
+        - score : int
+        - aromaProfile : String
+        - palateProfile : String
+        - sommelierComments : String
+        + <<create>> TastingNote(date : LocalDate, score : int, ...)
+        + getScore() : int
+    }
+
+    class WineItem {
+        - id : UUID
+        - name : String
+        - grapeVariety : String
+        - vintageYear : int
+        - region : String
+        - alcoholPercentage : double
+        - peakStartDate : LocalDate
+        - peakEndDate : LocalDate
+        - dateAdded : LocalDate
+        - dateConsumed : LocalDate
+        + <<create>> WineItem(name : String, variety : String, vintage : int, ...)
+        + isAtPeak(refDate : LocalDate) : boolean
+        + isOverdue(refDate : LocalDate) : boolean
+    }
+
+    WineItem "1" *-- "0..1" CellarLocation : размещено в >
+    WineItem "1" o-- "0..1" TastingNote : имеет заметку >
+    WineItem --> "1" BottleStatus : статус
+    WineItem --> "1" WineType : тип
+    WineItem --> "1" SweetnessLevel : сахар
+}
+
+package "by.bsuir.winevault.repository" #F0FDF4 {
+    interface WineRepository <<interface>> {
+        + findAll() : List<WineItem>
+        + findById(id : UUID) : Optional<WineItem>
+        + save(item : WineItem) : WineItem
+        + deleteById(id : UUID) : void
+        + isLocationOccupied(loc : CellarLocation, excludeId : UUID) : boolean
+        + saveAll(items : List<WineItem>) : void
+    }
+
+    class JsonWineRepositoryImpl {
+        - storagePath : Path
+        - tempStoragePath : Path
+        - objectMapper : ObjectMapper
+        - memoryCache : Map<UUID, WineItem>
+        + <<create>> JsonWineRepositoryImpl(storagePath : Path)
+        - loadFromFile() : void
+        - flushToDisk() : void
+    }
+
+    class CellCollisionException <<exception>> {
+        - location : CellarLocation
+        + <<create>> CellCollisionException(loc : CellarLocation)
+        + getLocation() : CellarLocation
+    }
+
+    JsonWineRepositoryImpl ..|> WineRepository : реализует
+    JsonWineRepositoryImpl ..> CellCollisionException : <<throws>>
+    WineRepository ..> WineItem : <<use>>
+}
+
+package "by.bsuir.winevault.service" #EFF6FF {
+    enum FoodCategory <<enumeration>> {
+        RED_MEAT
+        POULTRY
+        SEAFOOD
+        CHEESE
+        DESSERT
+    }
+
+    class PairingResult {
+        - wine : WineItem
+        - compatibilityScore : int
+        - recommendation : String
+        + <<create>> PairingResult(wine : WineItem, score : int, rec : String)
+    }
+
+    class DrinkingWindow {
+        - peakStartDate : LocalDate
+        - peakEndDate : LocalDate
+        + <<create>> DrinkingWindow(start : LocalDate, end : LocalDate)
+    }
+
+    class AgingCalculator {
+        + calculateDrinkingWindow(wine : WineItem) : DrinkingWindow
+        + calculateMaturityProgress(wine : WineItem, ref : LocalDate) : double
+        + evaluateAgingStatus(wine : WineItem, ref : LocalDate) : BottleStatus
+    }
+
+    class SommelierEngine {
+        + findPairings(food : FoodCategory, cellar : List<WineItem>) : List<PairingResult>
+        - evaluateCompatibility(wine : WineItem, food : FoodCategory) : int
+    }
+
+    class WineCsvExporter {
+        + exportToCsv(wines : List<WineItem>, target : Path) : void
+    }
+
+    class WineService {
+        - repository : WineRepository
+        - agingCalculator : AgingCalculator
+        + <<create>> WineService(repo : WineRepository, calc : AgingCalculator)
+        + registerWine(wine : WineItem) : WineItem
+        + assignLocation(id : UUID, loc : CellarLocation) : WineItem
+        + consumeWine(id : UUID, note : TastingNote) : WineItem
+        + refreshAllAgingStatuses(ref : LocalDate) : int
+        + findWinesAtPeak(ref : LocalDate) : List<WineItem>
+        + searchWines(query : String) : List<WineItem>
+    }
+
+    WineService --> "1" WineRepository : использует >
+    WineService --> "1" AgingCalculator : делегирует >
+    WineService ..> SommelierEngine : <<use>>
+    WineService ..> WineCsvExporter : <<use>>
+    AgingCalculator +-- DrinkingWindow : вложенный класс
+    SommelierEngine ..> PairingResult : <<create>>
+    SommelierEngine ..> FoodCategory : <<use>>
+    PairingResult --> "1" WineItem
+}
+@enduml

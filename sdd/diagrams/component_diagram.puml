@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing true
+skinparam defaultFontName "Helvetica, Arial, sans-serif"
+
+title Диаграмма компонентов (Component Diagram) — Архитектура WineVault
+
+package "Слой представления (Presentation)" <<subsystem>> #F8FAFC {
+    component [WineVault JavaFX UI] as UI
+    component [CatalogViewController] as CatCtrl
+    component [SommelierDialogController] as SomCtrl
+    UI *-- CatCtrl
+    UI *-- SomCtrl
+}
+
+package "Бизнес-логика (Domain & Services)" <<subsystem>> #EFF6FF {
+    interface "IWineCatalogService" as IWineSvc
+    interface "IAgingService" as IAgingSvc
+    interface "ISommelierService" as ISomSvc
+
+    component [WineService] as WS
+    component [AgingCalculator] as Calc
+    component [SommelierEngine] as Som
+    component [WineCsvExporter] as Csv
+
+    IWineSvc -- WS
+    IAgingSvc -- Calc
+    ISomSvc -- Som
+
+    CatCtrl ..> IWineSvc : <<use>>
+    SomCtrl ..> ISomSvc : <<use>>
+    WS --> IAgingSvc : делегирует
+    WS ..> Csv : <<use>> экспорт
+}
+
+package "Слой доступа к данным (Persistence)" <<subsystem>> #F0FDF4 {
+    interface "IWineRepository" as IRepo
+    component [JsonWineRepositoryImpl] as JsonRepo
+    component [AtomicFileWriter] as Atomic
+
+    IRepo -- JsonRepo
+    WS --> IRepo : <<use>>
+    JsonRepo *-- Atomic : двухфазная запись
+}
+
+package "Внешняя среда (Local Storage / Air-gap)" <<subsystem>> #FEF3C7 {
+    interface "IFileSystemIO" as IFS
+    component [Local FileSystem (POSIX/Win)] as FS
+    IFS -- FS
+    Atomic ..> IFS : <<use>> (ATOMIC_MOVE)
+    Csv ..> IFS : <<use>> (UTF-8 BOM)
+}
+@enduml

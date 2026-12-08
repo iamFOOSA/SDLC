@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing true
+skinparam defaultFontName "Helvetica, Arial, sans-serif"
+
+title Диаграмма развёртывания (Deployment Diagram) — Среда исполнения WineVault
+
+node "Персональный компьютер пользователя\n<<device>> (macOS / Windows / Linux)" as PC {
+    node "Виртуальная машина Java (JRE 21 LTS)\n<<executionEnvironment>>" as JVM {
+        artifact "winevault-core-1.0.0.jar\n<<artifact>>" as AppJar {
+            folder "by/bsuir/winevault" {
+                file "WineService.class\n<<file>>" as SvcClass
+                file "AgingCalculator.class\n<<file>>" as CalcClass
+                file "JsonWineRepositoryImpl.class\n<<file>>" as RepoClass
+            }
+            folder "lib (Dependencies)" {
+                artifact "jackson-databind-2.17.1.jar\n<<library>>" as Jack
+                artifact "jackson-datatype-jsr310.jar\n<<library>>" as JackTime
+                artifact "javafx-controls-21.jar\n<<library>>" as Jfx
+            }
+        }
+
+        component [WineService] as CompWS
+        component [JsonWineRepositoryImpl] as CompRepo
+
+        AppJar ..> CompWS : <<manifest>>
+        AppJar ..> CompRepo : <<manifest>>
+    }
+
+    node "Локальная файловая система\n<<storage>> (Air-gap без сети)" as Disk {
+        artifact "wine_catalog.json\n<<file>>" as DbJson
+        artifact "wine_catalog.json.tmp\n<<file>>" as TmpJson
+        artifact "cellar_export.csv\n<<file>>" as ExportCsv
+    }
+
+    CompRepo --> DbJson : чтение / ATOMIC_MOVE
+    CompRepo ..> TmpJson : временная запись
+    CompWS ..> ExportCsv : экспорт отчёта
+}
+@enduml
