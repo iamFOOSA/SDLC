@@ -202,10 +202,19 @@ classDiagram
 ```
 
 ### 3.2 Композиционное и структурное представление (Composition & Structure View)
-Приложение структурировано по принципу трехуровневой архитектуры с четким разграничением ответственности:
-* `ui` зависит только от `service` и `model`. Слой представления не имеет прямых связей со слоем персистентности.
-* `service` содержит чистую бизнес-логику и взаимодействует с `repository` исключительно через абстрактный интерфейс.
+
+Компонентная диаграмма (Component Diagram) описывает декомпозицию системы на подсистемы с предоставляемыми (`provided`) и требуемыми (`required`) интерфейсами в соответствии с [ADR-0005](../docs/decisions/0005-static-structural-architecture-and-deployment.md).
+
+![Диаграмма компонентов WineVault](diagrams/component_diagram.png)
+
+Приложение структурировано по принципу четырехуровневой архитектуры с четким разграничением ответственности:
+* `ui` зависит только от сервисных интерфейсов (`IWineCatalogService`, `ISommelierService`) и `model`. Слой представления не имеет прямых связей со слоем персистентности.
+* `service` содержит чистую бизнес-логику и взаимодействует с `repository` исключительно через абстрактный интерфейс `IWineRepository`.
 * `model` является пассивным ядром системы и не зависит от внешних слоев.
+
+Логическая модель предметной области и сервисов представлена на PlantUML-диаграмме классов:
+
+![Диаграмма классов WineVault](diagrams/class_diagram.png)
 
 ### 3.3 Представление взаимодействия: диаграмма последовательности (Interaction View)
 
@@ -303,7 +312,10 @@ $$P = \frac{T_{cur} - T_{harvest}}{T_{peak} - T_{harvest}} \times 100\%$$
 * `archiveBottle() / moveToHistory()`: переход в `ARCHIVED`.
 
 ### 3.7 Представление развертывания (Deployment View)
-Программное обеспечение собирается в виде самодостаточного исполняемого Uber-JAR архива посредством плагина `maven-shade-plugin` или нативного бандла (jlink/jpackage). Для работы приложения требуется среда JRE версии 21 LTS на операционных системах Microsoft Windows 10/11, Linux или macOS.
+
+Программное обеспечение собирается в виде самодостаточного исполняемого Uber-JAR архива `winevault-core-1.0.0.jar` посредством плагина `maven-shade-plugin` или нативного бандла (`jlink`/`jpackage`). Для работы приложения требуется среда JRE версии 21 LTS на операционных системах Microsoft Windows 10/11, Linux или macOS.
+
+![Диаграмма развертывания WineVault](diagrams/deployment_diagram.png)
 
 ### 3.8 Модель прецедентов использования (Use-Case Model)
 
@@ -353,6 +365,7 @@ $$P = \frac{T_{cur} - T_{harvest}}{T_{peak} - T_{harvest}} \times 100\%$$
 * **ADR-0002:** [Выбор автономного локального JSON-хранилища на базе библиотеки Jackson](../docs/decisions/0002-choose-json-file-storage-over-sqlite.md).
 * **ADR-0003:** [Стратегия двухфазной атомарной персистентности (Atomic Move)](../docs/decisions/0003-atomic-file-persistence-strategy.md).
 * **ADR-0004:** [Управление динамическим поведением и жизненным циклом бутылки вина на основе событийного конечного автомата (State Machine)](../docs/decisions/0004-dynamic-event-driven-aging-state-machine.md).
+* **ADR-0005:** [Организация статической структуры классов, компонентной декомпозиции и автономного развёртывания](../docs/decisions/0005-static-structural-architecture-and-deployment.md).
 
 ---
 
