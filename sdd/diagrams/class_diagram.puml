@@ -7,7 +7,7 @@ skinparam packageStyle rectangle
 
 title Диаграмма классов (Class Diagram) — Система WineVault
 
-package "by.bsuir.winevault.model" #F8FAFC {
+package "Модель (model)" #F8FAFC {
     enum BottleStatus <<enumeration>> {
         PURCHASED
         CELLAR_PLACED
@@ -77,7 +77,7 @@ package "by.bsuir.winevault.model" #F8FAFC {
     WineItem --> "1" SweetnessLevel : сахар
 }
 
-package "by.bsuir.winevault.repository" #F0FDF4 {
+package "Репозиторий (repository)" #F0FDF4 {
     interface WineRepository <<interface>> {
         + findAll() : List<WineItem>
         + findById(id : UUID) : Optional<WineItem>
@@ -108,7 +108,7 @@ package "by.bsuir.winevault.repository" #F0FDF4 {
     WineRepository ..> WineItem : <<use>>
 }
 
-package "by.bsuir.winevault.service" #EFF6FF {
+package "Сервисный слой (service)" #EFF6FF {
     enum FoodCategory <<enumeration>> {
         RED_MEAT
         POULTRY

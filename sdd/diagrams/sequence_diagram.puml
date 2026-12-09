@@ -52,8 +52,12 @@ else коллизия ячейки / невалидный винтаж
     deactivate Repo
 
     WS --> UI : throw CellCollisionException(location)
-    deactivate WS
     UI --> Owner : showError("Ячейка уже занята")
-    deactivate UI
 end
+
+Owner -> UI : closeDialog()
+UI -> WS : releaseSession()
+destroy WS
+deactivate UI
+destroy UI
 @enduml
