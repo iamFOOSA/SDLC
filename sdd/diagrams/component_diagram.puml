@@ -1,5 +1,4 @@
 @startuml
-left to right direction
 skinparam monochrome true
 skinparam shadowing false
 skinparam backgroundColor #FFFFFF
@@ -8,31 +7,34 @@ skinparam componentBorderColor #000000
 skinparam interfaceBackgroundColor #FFFFFF
 skinparam interfaceBorderColor #000000
 skinparam componentStyle uml2
-skinparam linetype ortho
+skinparam linetype polyline
 skinparam roundcorner 0
-skinparam nodesep 60
-skinparam ranksep 95
+skinparam nodesep 75
+skinparam ranksep 75
 
-component "WineVault\n(internal structure)" as WineVaultSys <<subsystem>> {
-  component "Desktop UI\n(JavaFX)" as UI <<component>> {
+component "WineVault (internal structure)" as WineVaultSys <<subsystem>> {
+  label " " as top_spacer #FFFFFF;line:FFFFFF
+  skinparam labelFontSize 1
+
+  component "Desktop UI (JavaFX)" as UI <<component>> {
     portout " " as p_ui_cat
     portout " " as p_ui_som
   }
 
-  component "Catalog Workflow\n(WineService)" as Svc <<component>> {
+  top_spacer -[hidden]down- UI
+
+  component "Catalog Workflow (WineService)" as Svc <<component>> {
     portin " " as p_svc_in
-    portout " " as p_svc_age
     portout " " as p_svc_repo
     portout " " as p_svc_csv
+    portout " " as p_svc_age
   }
 
   component "Sommelier Engine\n(SommelierEngine)" as Som <<component>> {
     portin " " as p_som_in
   }
 
-  component "Aging Engine\n(AgingCalculator)" as Age <<component>> {
-    portin " " as p_age_in
-  }
+  Svc -[hidden]right- Som
 
   component "WineVault Storage\n(JsonWineRepositoryImpl)" as Repo <<component>> {
     portin " " as p_repo_in
@@ -44,33 +46,40 @@ component "WineVault\n(internal structure)" as WineVaultSys <<subsystem>> {
     portout " " as p_csv_out
   }
 
-  Svc -[hidden]down- Som
-  Age -[hidden]down- Repo
-  Repo -[hidden]down- Csv
+  component "Aging Engine\n(AgingCalculator)" as Age <<component>> {
+    portin " " as p_age_in
+  }
 
-  p_ui_cat -(0- p_svc_in : "   ICatalog"
-  p_ui_som -(0- p_som_in : ISommelier
-  p_svc_age -(0- p_age_in : IAging
-  p_svc_repo -(0- p_repo_in : IWineRepository
-  p_svc_csv -(0- p_csv_in : ICsvExport
+  Repo -[hidden]right- Csv
+  Csv -[hidden]right- Age
+
+  p_ui_cat -down(0- p_svc_in : "  ICatalog"
+  p_ui_som -down(0- p_som_in : "  ISommelier"
+
+  p_svc_repo -down(0- p_repo_in : "  IWineRepository"
+  p_svc_csv -down(0- p_csv_in : "  ICsvExport"
+  p_svc_age -down(0- p_age_in : "  IAging"
 
   portout " " as p_sys_json
   portout " " as p_sys_csv
 
-  p_repo_out -- p_sys_json
-  p_csv_out -- p_sys_csv
+  p_repo_out -down- p_sys_json
+  p_csv_out -down- p_sys_csv
 }
 
 component "Local JSON Storage\n(wine_catalog.json)" as JsonFS <<component>> {
   portin " " as p_json_in
 }
 
+label "          " as ext_gap #FFFFFF;line:FFFFFF
+
 component "OS File System\n(cellar_export.csv)" as CsvFS <<component>> {
   portin " " as p_csvfs_in
 }
 
-JsonFS -[hidden]down- CsvFS
+JsonFS -[hidden]right- ext_gap
+ext_gap -[hidden]right- CsvFS
 
-p_sys_json -(0- p_json_in : Atomic File I/O
-p_sys_csv -(0- p_csvfs_in : UTF-8 CSV Stream
+p_sys_json -down(0- p_json_in : "  Atomic File I/O"
+p_sys_csv -down(0- p_csvfs_in : "  UTF-8 CSV Stream"
 @enduml

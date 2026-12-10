@@ -6,10 +6,10 @@ skinparam nodeBackgroundColor #FFFFFF
 skinparam componentBackgroundColor #FFFFFF
 skinparam artifactBackgroundColor #FFFFFF
 skinparam componentStyle uml2
-skinparam linetype ortho
+skinparam linetype polyline
 skinparam roundcorner 0
-skinparam nodesep 95
-skinparam ranksep 60
+skinparam nodesep 60
+skinparam ranksep 55
 
 node "<<device>>\nПК пользователя" as PC {
   node "<<executionEnvironment>>\nOS (macOS / Windows / Linux)" as OS {
@@ -21,25 +21,24 @@ node "<<device>>\nПК пользователя" as PC {
       component "WineCsvExporter" as Csv <<component>>
 
       UI -[hidden]right- Svc
-      Svc -[hidden]right- Repo
       Repo -[hidden]right- Csv
-      Jar -[hidden]down- Svc
+      UI -[hidden]down- Repo
+      Svc -[hidden]down- Csv
 
-      Jar ..> UI : <<manifest>>
-      Jar ..> Svc : <<manifest>>
-      Jar ..> Repo : <<manifest>>
-      Jar ..> Csv : <<manifest>>
+      Jar ..> UI : "  <<manifest>>"
+      Jar ..> Svc : "  <<manifest>>"
+      Jar ..> Repo : "  <<manifest>>"
+      Jar ..> Csv : "  <<manifest>>"
     }
 
     node "<<volume>> WineVault Data\n(Air-gap)" as Vol {
       artifact "<<artifact>>\nwine_catalog.json" as JsonDb
       artifact "<<artifact>>\ncellar_export.csv" as CsvOut
 
-      JsonDb -[hidden]down- CsvOut
+      JsonDb -[hidden]right- CsvOut
     }
 
-    Jar -[hidden]right- JsonDb
-    Jar ..> JsonDb : "  JSON (ATOMIC_MOVE)"
+    Repo ..> JsonDb : "  JSON (ATOMIC_MOVE)"
     Csv ..> CsvOut : "  CSV (UTF-8 BOM)"
   }
 }
