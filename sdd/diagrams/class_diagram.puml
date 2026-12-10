@@ -62,7 +62,7 @@ interface WineRepository <<interface>> {
   + findAll() : List<WineItem>
   + findById(id : UUID) : Optional<WineItem>
   + save(item : WineItem) : WineItem
-  + deleteById(id : UUID) : boolean
+  + deleteById(id : UUID) : void
   + isLocationOccupied(\n  loc : CellarLocation, excludeId : UUID) : boolean
   + saveAll(items : List<WineItem>) : void
 }
@@ -117,9 +117,9 @@ CatalogViewController -down..> WineCsvExporter
 SommelierEngine -down..> PairingResult : "«create»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
 
 WineService -down-> WineRepository
-JsonWineRepositoryImpl .right.|> WineRepository
+JsonWineRepositoryImpl .up.|> WineRepository
 
-WineRepository "1   " o-down- "   0..*" WineItem
+JsonWineRepositoryImpl "1   " o-down- "   0..*" WineItem
 WineItem "1    " *-down- "    0..1" CellarLocation
 WineItem "1    " *-right- "    0..1" TastingNote
 @enduml
