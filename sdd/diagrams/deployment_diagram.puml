@@ -1,45 +1,47 @@
 @startuml
-skinparam monochrome true
 skinparam shadowing false
 skinparam backgroundColor #FFFFFF
 skinparam nodeBackgroundColor #FFFFFF
+skinparam nodeBorderColor #000000
+skinparam nodeFontColor #000000
 skinparam componentBackgroundColor #FFFFFF
+skinparam componentBorderColor #000000
+skinparam componentFontColor #000000
 skinparam artifactBackgroundColor #FFFFFF
+skinparam artifactBorderColor #000000
+skinparam artifactFontColor #000000
+skinparam arrowColor #000000
+skinparam arrowFontColor #000000
+skinparam stereotypeFontColor #000000
 skinparam componentStyle uml2
-skinparam linetype polyline
+skinparam linetype ortho
 skinparam roundcorner 0
-skinparam nodesep 60
-skinparam ranksep 55
+skinparam nodesep 110
+skinparam ranksep 65
 
 node "<<device>>\nПК пользователя" as PC {
   node "<<executionEnvironment>>\nOS (macOS / Windows / Linux)" as OS {
-    node "<<executionEnvironment>>\nJVM 21 LTS (JavaFX Runtime)" as JVM {
-      artifact "<<artifact>>\nwinevault-core-1.0.0.jar" as Jar
+    node "<<executionEnvironment>>\nJVM 21 LTS / JavaFX 21" as JVM {
+      artifact "                  <<artifact>>                  \n                  winevault-core-1.0.0.jar                  " as Jar
+
       component "Desktop UI" as UI <<component>>
-      component "WineService" as Svc <<component>>
-      component "JsonWineRepositoryImpl" as Repo <<component>>
-      component "WineCsvExporter" as Csv <<component>>
+      component "WineVault Core" as Core <<component>>
 
-      UI -[hidden]right- Svc
-      Repo -[hidden]right- Csv
-      UI -[hidden]down- Repo
-      Svc -[hidden]down- Csv
+      UI -[hidden]right- Core
 
-      Jar ..> UI : "  <<manifest>>"
-      Jar ..> Svc : "  <<manifest>>"
-      Jar ..> Repo : "  <<manifest>>"
-      Jar ..> Csv : "  <<manifest>>"
+      Jar -down..> UI : "<color:#FFFFFF>.</color>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;«manifest»"
+      Jar -down..> Core : "«manifest»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
     }
 
-    node "<<volume>> WineVault Data\n(Air-gap)" as Vol {
+    node "<<volume>> WineVault Data" as Vol {
       artifact "<<artifact>>\nwine_catalog.json" as JsonDb
       artifact "<<artifact>>\ncellar_export.csv" as CsvOut
-
-      JsonDb -[hidden]right- CsvOut
+      JsonDb -[hidden]down- CsvOut
     }
 
-    Repo ..> JsonDb : "  JSON (ATOMIC_MOVE)"
-    Csv ..> CsvOut : "  CSV (UTF-8 BOM)"
+    JVM -[hidden]right- Vol
+    Jar -right..> JsonDb : "JSON\n "
+    Core -right..> CsvOut : "&#160;&#160;&#160;CSV\n "
   }
 }
 @enduml

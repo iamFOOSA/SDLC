@@ -7,8 +7,8 @@ skinparam classBorderColor #000000
 skinparam classAttributeIconSize 0
 skinparam linetype ortho
 skinparam roundcorner 0
-skinparam nodesep 40
-skinparam ranksep 58
+skinparam nodesep 45
+skinparam ranksep 60
 hide circle
 hide empty members
 
@@ -110,16 +110,16 @@ class TastingNote {
 
 CatalogViewController -right-> WineService
 WineService -right-> AgingCalculator
-AgingCalculator -down..> DrinkingWindow : <<create>>
+AgingCalculator -down..> DrinkingWindow : "«create»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
 
 CatalogViewController -down-> SommelierEngine
 CatalogViewController -down..> WineCsvExporter
-SommelierEngine -down..> PairingResult : <<create>>
+SommelierEngine -down..> PairingResult : "«create»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
 
 WineService -down-> WineRepository
 JsonWineRepositoryImpl .right.|> WineRepository
 
-WineRepository "1" o-down- "0..*" WineItem
-WineItem "1" *-down- "0..1" CellarLocation
-WineItem "1" *-down- "0..1" TastingNote
+WineRepository "1   " o-down- "   0..*" WineItem
+WineItem "1    " *-down- "    0..1" CellarLocation
+WineItem "1    " *-right- "    0..1" TastingNote
 @enduml
