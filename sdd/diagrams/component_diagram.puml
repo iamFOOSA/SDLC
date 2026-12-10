@@ -20,15 +20,17 @@ component "WineVault\ninternal structure" as WineVaultSys <<subsystem>> {
   label " " as top_head #FFFFFF;line:FFFFFF
   skinparam labelFontSize 1
 
-  component "Desktop\nUI\n(JavaFX)" as UI <<component>> {
+  component "Desktop UI\n(JavaFX)" as UI <<component>> {
     portout " " as p_ui_cat
     portout " " as p_ui_som
   }
 
-  component "Catalog\nWorkflow\n(WineService)" as Svc <<component>> {
+  label " \n \n " as ui_bot #FFFFFF;line:FFFFFF
+
+  component "Catalog Workflow\n(WineService)" as Svc <<component>> {
     portin " " as p_svc_in
-    portout " " as p_svc_age
     portout " " as p_svc_csv
+    portout " " as p_svc_age
     portout " " as p_svc_repo
   }
 
@@ -41,7 +43,7 @@ component "WineVault\ninternal structure" as WineVaultSys <<subsystem>> {
     portin " " as p_age_in
   }
 
-  component "CSV Exporter" as Csv <<component>> {
+  component "CSV\nExporter" as Csv <<component>> {
     portin " " as p_csv_in
     portout " " as p_csv_out
   }
@@ -52,6 +54,7 @@ component "WineVault\ninternal structure" as WineVaultSys <<subsystem>> {
     portout " " as p_repo_out
   }
 
+  UI -[hidden]down- ui_bot
   top_head -[hidden]down- Age
   Svc -[hidden]down- Som
   Age -[hidden]down- Csv
@@ -60,8 +63,8 @@ component "WineVault\ninternal structure" as WineVaultSys <<subsystem>> {
   p_ui_cat -(0- p_svc_in : "ICatalog\n<color:#FFFFFF>.</color>"
   p_ui_som -(0- p_som_in : "<color:#FFFFFF>.</color>\nISommelier"
 
-  p_svc_age -(0- p_age_in : "<color:#FFFFFF>.</color>\nIAging"
   p_svc_csv -(0- p_csv_in : "<color:#FFFFFF>.</color>\nICsvExport"
+  p_svc_age -(0- p_age_in : "<color:#FFFFFF>.</color>\nIAging"
   p_svc_repo -(0- p_repo_svc : "IWineRepository\n<color:#FFFFFF>.</color>"
   p_som_repo -(0- p_repo_som : "<color:#FFFFFF>.</color>\nIWineRepository"
 
@@ -72,11 +75,11 @@ component "WineVault\ninternal structure" as WineVaultSys <<subsystem>> {
     portout " " as p_sys_csv
   }
 
-  Age ---[hidden]> top_r
+  Age ----[hidden]> top_r
   top_r -[hidden]down- p_sys_csv
 
-  p_repo_out --- p_sys_json
-  p_csv_out --- p_sys_csv
+  p_repo_out ---- p_sys_json
+  p_csv_out ---- p_sys_csv
 }
 
 component "OS File System\n(cellar_export.csv)" as CsvFS <<component>> {
@@ -89,6 +92,6 @@ component "Local Storage\n(wine_catalog.json)" as JsonFS <<component>> {
 
 CsvFS -[hidden]down- JsonFS
 
-p_sys_csv -(0- p_csvfs_in : "<color:#FFFFFF>.</color>\n&#160;&#160;&#160;CSV"
+p_sys_csv -(0- p_csvfs_in : "&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;CSV\n<color:#FFFFFF>.</color>"
 p_sys_json -(0- p_json_in : "<color:#FFFFFF>.</color>\nFile I/O"
 @enduml
