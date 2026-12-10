@@ -24,12 +24,12 @@ node "<<device>>\nПК пользователя" as PC {
     node "<<executionEnvironment>>\nJVM 21 LTS / JavaFX 21" as JVM {
       artifact "                  <<artifact>>                  \n                  winevault-core-1.0.0.jar                  " as Jar
 
-      component "Desktop UI" as UI <<component>>
-      component "WineVault Core" as Core <<component>>
+      component "    Desktop UI    " as UI <<component>>
+      component "   WineVault Core   " as Core <<component>>
 
       UI -[hidden]right- Core
 
-      Jar -down..> UI : "<color:#FFFFFF>.</color>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;«manifest»"
+      Jar -down..> UI : "«manifest»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
       Jar -down..> Core : "«manifest»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
     }
 
