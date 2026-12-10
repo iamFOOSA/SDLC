@@ -1,85 +1,94 @@
 @startuml
-skinparam monochrome true
+left to right direction
 skinparam shadowing false
 skinparam backgroundColor #FFFFFF
 skinparam componentBackgroundColor #FFFFFF
 skinparam componentBorderColor #000000
+skinparam componentFontColor #000000
 skinparam interfaceBackgroundColor #FFFFFF
 skinparam interfaceBorderColor #000000
+skinparam arrowColor #000000
+skinparam arrowFontColor #000000
+skinparam stereotypeFontColor #000000
 skinparam componentStyle uml2
 skinparam linetype ortho
 skinparam roundcorner 0
 skinparam nodesep 70
-skinparam ranksep 65
+skinparam ranksep 62
 
 component "WineVault\ninternal structure" as WineVaultSys <<subsystem>> {
-  label " " as top_spacer #FFFFFF;line:FFFFFF
+  label " " as top_head #FFFFFF;line:FFFFFF
   skinparam labelFontSize 1
 
-  component "  Desktop UI  " as UI <<component>> {
-    portout " " as p_ui_som
+  component "Desktop\nUI\n(JavaFX)" as UI <<component>> {
     portout " " as p_ui_cat
+    portout " " as p_ui_som
   }
 
-  top_spacer -[hidden]down- UI
-
-  component "  Catalog Workflow  \n  (WineService)  " as Svc <<component>> {
+  component "Catalog\nWorkflow\n(WineService)" as Svc <<component>> {
     portin " " as p_svc_in
-    portout " " as p_svc_repo
-    portout " " as p_svc_csv
     portout " " as p_svc_age
+    portout " " as p_svc_csv
+    portout " " as p_svc_repo
   }
 
-  component "Sommelier Engine\n(SommelierEngine)" as Som <<component>> {
+  component "Sommelier Engine" as Som <<component>> {
     portin " " as p_som_in
     portout " " as p_som_repo
   }
 
-  component "Aging Engine\n(AgingCalculator)" as Age <<component>> {
+  component "Aging Engine" as Age <<component>> {
     portin " " as p_age_in
   }
 
-  component "WineVault Storage\n(JsonWineRepository)" as Repo <<component>> {
-    portin " " as p_repo_som
-    portin " " as p_repo_svc
-    portout " " as p_repo_out
-  }
-
-  component "CSV Exporter\n(WineCsvExporter)" as Csv <<component>> {
+  component "CSV Exporter" as Csv <<component>> {
     portin " " as p_csv_in
     portout " " as p_csv_out
   }
 
-  Som -[hidden]right- Svc
-  Svc -[hidden]right- Age
-  Repo -[hidden]right- Csv
+  component "WineVault\nStorage\n(JSON)" as Repo <<component>> {
+    portin " " as p_repo_svc
+    portin " " as p_repo_som
+    portout " " as p_repo_out
+  }
 
-  p_ui_cat -down(0- p_svc_in : "&#160;&#160;&#160;ICatalog"
-  p_ui_som -down(0- p_som_in : "ISommelier&#160;&#160;&#160;"
-  p_svc_repo -down(0- p_repo_svc : "IWineRepository&#160;&#160;&#160;"
-  p_svc_csv -down(0- p_csv_in : "&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;ICsvExport"
-  p_svc_age -right(0- p_age_in : "IAging\n "
-  p_som_repo -down(0- p_repo_som : "IWineRepository&#160;&#160;"
+  top_head -[hidden]down- Age
+  Svc -[hidden]down- Som
+  Age -[hidden]down- Csv
+  Csv -[hidden]down- Repo
 
-  portout " " as p_sys_json
-  portout " " as p_sys_csv
-  p_repo_out -down- p_sys_json
-  p_csv_out -down- p_sys_csv
+  p_ui_cat -(0- p_svc_in : "ICatalog\n<color:#FFFFFF>.</color>"
+  p_ui_som -(0- p_som_in : "<color:#FFFFFF>.</color>\nISommelier"
+
+  p_svc_age -(0- p_age_in : "<color:#FFFFFF>.</color>\nIAging"
+  p_svc_csv -(0- p_csv_in : "<color:#FFFFFF>.</color>\nICsvExport"
+  p_svc_repo -(0- p_repo_svc : "IWineRepository\n<color:#FFFFFF>.</color>"
+  p_som_repo -(0- p_repo_som : "<color:#FFFFFF>.</color>\nIWineRepository"
+
+  label " " as top_r #FFFFFF;line:FFFFFF
+
+  together {
+    portout " " as p_sys_json
+    portout " " as p_sys_csv
+  }
+
+  Age ---[hidden]> top_r
+  top_r -[hidden]down- p_sys_csv
+
+  p_repo_out --- p_sys_json
+  p_csv_out --- p_sys_csv
 }
-
-component "Local JSON Storage\n(wine_catalog.json)" as JsonFS <<component>> {
-  portin " " as p_json_in
-}
-
-label "          " as ext_gap #FFFFFF;line:FFFFFF
 
 component "OS File System\n(cellar_export.csv)" as CsvFS <<component>> {
   portin " " as p_csvfs_in
 }
 
-JsonFS -[hidden]right- ext_gap
-ext_gap -[hidden]right- CsvFS
+component "Local Storage\n(wine_catalog.json)" as JsonFS <<component>> {
+  portin " " as p_json_in
+}
 
-p_sys_json -down(0- p_json_in : "File I/O&#160;&#160;&#160;"
-p_sys_csv -down(0- p_csvfs_in : "CSV&#160;&#160;&#160;"
+CsvFS -[hidden]down- JsonFS
+
+p_sys_csv -(0- p_csvfs_in : "<color:#FFFFFF>.</color>\n&#160;&#160;&#160;CSV"
+p_sys_json -(0- p_json_in : "<color:#FFFFFF>.</color>\nFile I/O"
 @enduml
