@@ -1,53 +1,76 @@
 @startuml
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
 skinparam backgroundColor #FFFFFF
-skinparam shadowing true
-skinparam defaultFontName "Helvetica, Arial, sans-serif"
+skinparam componentBackgroundColor #FFFFFF
+skinparam componentBorderColor #000000
+skinparam interfaceBackgroundColor #FFFFFF
+skinparam interfaceBorderColor #000000
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam roundcorner 0
+skinparam nodesep 60
+skinparam ranksep 95
 
-title Диаграмма компонентов (Component Diagram) — Архитектура WineVault
+component "WineVault\n(internal structure)" as WineVaultSys <<subsystem>> {
+  component "Desktop UI\n(JavaFX)" as UI <<component>> {
+    portout " " as p_ui_cat
+    portout " " as p_ui_som
+  }
 
-package "Слой представления (Presentation)" <<subsystem>> #F8FAFC {
-    component [WineVault JavaFX UI] as UI
-    component [CatalogViewController] as CatCtrl
-    component [SommelierDialogController] as SomCtrl
-    UI *-- CatCtrl
-    UI *-- SomCtrl
+  component "Catalog Workflow\n(WineService)" as Svc <<component>> {
+    portin " " as p_svc_in
+    portout " " as p_svc_age
+    portout " " as p_svc_repo
+    portout " " as p_svc_csv
+  }
+
+  component "Sommelier Engine\n(SommelierEngine)" as Som <<component>> {
+    portin " " as p_som_in
+  }
+
+  component "Aging Engine\n(AgingCalculator)" as Age <<component>> {
+    portin " " as p_age_in
+  }
+
+  component "WineVault Storage\n(JsonWineRepositoryImpl)" as Repo <<component>> {
+    portin " " as p_repo_in
+    portout " " as p_repo_out
+  }
+
+  component "CSV Exporter\n(WineCsvExporter)" as Csv <<component>> {
+    portin " " as p_csv_in
+    portout " " as p_csv_out
+  }
+
+  Svc -[hidden]down- Som
+  Age -[hidden]down- Repo
+  Repo -[hidden]down- Csv
+
+  p_ui_cat -(0- p_svc_in : "   ICatalog"
+  p_ui_som -(0- p_som_in : ISommelier
+  p_svc_age -(0- p_age_in : IAging
+  p_svc_repo -(0- p_repo_in : IWineRepository
+  p_svc_csv -(0- p_csv_in : ICsvExport
+
+  portout " " as p_sys_json
+  portout " " as p_sys_csv
+
+  p_repo_out -- p_sys_json
+  p_csv_out -- p_sys_csv
 }
 
-package "Бизнес-логика (Domain & Services)" <<subsystem>> #EFF6FF {
-    interface "IWineCatalogService" as IWineSvc
-    interface "IAgingService" as IAgingSvc
-    interface "ISommelierService" as ISomSvc
-
-    component [WineService] as WS
-    component [AgingCalculator] as Calc
-    component [SommelierEngine] as Som
-    component [WineCsvExporter] as Csv
-
-    IWineSvc -- WS
-    IAgingSvc -- Calc
-    ISomSvc -- Som
-
-    CatCtrl ..> IWineSvc : <<use>>
-    SomCtrl ..> ISomSvc : <<use>>
-    WS --> IAgingSvc : делегирует
-    WS ..> Csv : <<use>> экспорт
+component "Local JSON Storage\n(wine_catalog.json)" as JsonFS <<component>> {
+  portin " " as p_json_in
 }
 
-package "Слой доступа к данным (Persistence)" <<subsystem>> #F0FDF4 {
-    interface "IWineRepository" as IRepo
-    component [JsonWineRepositoryImpl] as JsonRepo
-    component [AtomicFileWriter] as Atomic
-
-    IRepo -- JsonRepo
-    WS --> IRepo : <<use>>
-    JsonRepo *-- Atomic : двухфазная запись
+component "OS File System\n(cellar_export.csv)" as CsvFS <<component>> {
+  portin " " as p_csvfs_in
 }
 
-package "Внешняя среда (Local Storage / Air-gap)" <<subsystem>> #FEF3C7 {
-    interface "IFileSystemIO" as IFS
-    component [Local FileSystem (POSIX/Win)] as FS
-    IFS -- FS
-    Atomic ..> IFS : <<use>> (ATOMIC_MOVE)
-    Csv ..> IFS : <<use>> (UTF-8 BOM)
-}
+JsonFS -[hidden]down- CsvFS
+
+p_sys_json -(0- p_json_in : Atomic File I/O
+p_sys_csv -(0- p_csvfs_in : UTF-8 CSV Stream
 @enduml

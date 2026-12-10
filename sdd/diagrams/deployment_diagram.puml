@@ -1,40 +1,46 @@
 @startuml
+skinparam monochrome true
+skinparam shadowing false
 skinparam backgroundColor #FFFFFF
-skinparam shadowing true
-skinparam defaultFontName "Helvetica, Arial, sans-serif"
+skinparam nodeBackgroundColor #FFFFFF
+skinparam componentBackgroundColor #FFFFFF
+skinparam artifactBackgroundColor #FFFFFF
+skinparam componentStyle uml2
+skinparam linetype ortho
+skinparam roundcorner 0
+skinparam nodesep 95
+skinparam ranksep 60
 
-title Диаграмма развёртывания (Deployment Diagram) — Среда исполнения WineVault
+node "<<device>>\nПК пользователя" as PC {
+  node "<<executionEnvironment>>\nOS (macOS / Windows / Linux)" as OS {
+    node "<<executionEnvironment>>\nJVM 21 LTS (JavaFX Runtime)" as JVM {
+      artifact "<<artifact>>\nwinevault-core-1.0.0.jar" as Jar
+      component "Desktop UI" as UI <<component>>
+      component "WineService" as Svc <<component>>
+      component "JsonWineRepositoryImpl" as Repo <<component>>
+      component "WineCsvExporter" as Csv <<component>>
 
-node "Персональный компьютер пользователя\n<<device>> (macOS / Windows / Linux)" as PC {
-    node "Виртуальная машина Java (JRE 21 LTS)\n<<executionEnvironment>>" as JVM {
-        artifact "winevault-core-1.0.0.jar\n<<artifact>>" as AppJar {
-            folder "by/bsuir/winevault" {
-                file "WineService.class\n<<file>>" as SvcClass
-                file "AgingCalculator.class\n<<file>>" as CalcClass
-                file "JsonWineRepositoryImpl.class\n<<file>>" as RepoClass
-            }
-            folder "lib (Dependencies)" {
-                artifact "jackson-databind-2.17.1.jar\n<<library>>" as Jack
-                artifact "jackson-datatype-jsr310.jar\n<<library>>" as JackTime
-                artifact "javafx-controls-21.jar\n<<library>>" as Jfx
-            }
-        }
+      UI -[hidden]right- Svc
+      Svc -[hidden]right- Repo
+      Repo -[hidden]right- Csv
+      Jar -[hidden]down- Svc
 
-        component [WineService] as CompWS
-        component [JsonWineRepositoryImpl] as CompRepo
-
-        AppJar ..> CompWS : <<manifest>>
-        AppJar ..> CompRepo : <<manifest>>
+      Jar ..> UI : <<manifest>>
+      Jar ..> Svc : <<manifest>>
+      Jar ..> Repo : <<manifest>>
+      Jar ..> Csv : <<manifest>>
     }
 
-    node "Локальная файловая система\n<<storage>> (Air-gap без сети)" as Disk {
-        artifact "wine_catalog.json\n<<file>>" as DbJson
-        artifact "wine_catalog.json.tmp\n<<file>>" as TmpJson
-        artifact "cellar_export.csv\n<<file>>" as ExportCsv
+    node "<<volume>> WineVault Data\n(Air-gap)" as Vol {
+      artifact "<<artifact>>\nwine_catalog.json" as JsonDb
+      artifact "<<artifact>>\ncellar_export.csv" as CsvOut
+
+      JsonDb -[hidden]down- CsvOut
     }
 
-    CompRepo --> DbJson : чтение / ATOMIC_MOVE
-    CompRepo ..> TmpJson : временная запись
-    CompWS ..> ExportCsv : экспорт отчёта
+    Jar -[hidden]right- JsonDb
+    Jar ..> JsonDb : "  JSON (ATOMIC_MOVE)"
+    Csv ..> CsvOut : "  CSV (UTF-8 BOM)"
+  }
 }
 @enduml
