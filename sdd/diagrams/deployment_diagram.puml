@@ -29,8 +29,8 @@ node "<<device>>\nПК пользователя" as PC {
 
       UI -[hidden]right- Core
 
-      Jar -down..> UI : "«manifest»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
-      Jar -down..> Core : "«manifest»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
+      Jar -down..> UI : "«manifest»"
+      Jar -down..> Core : "«manifest»"
     }
 
     node "<<volume>> WineVault Data" as Vol {
@@ -40,8 +40,8 @@ node "<<device>>\nПК пользователя" as PC {
     }
 
     JVM -[hidden]right- Vol
-    Jar -right..> JsonDb : "JSON\n "
-    Core -right..> CsvOut : "&#160;&#160;&#160;CSV\n "
+    Core -right..> JsonDb : "JSON"
+    Core -right..> CsvOut : "CSV"
   }
 }
 @enduml

@@ -17,24 +17,26 @@ class CatalogViewController {
   - wineService : WineService
   - sommelierEngine : SommelierEngine
   + onAddBottleClick() : void
-  + onConsumeClick(id : UUID,\n  note : TastingNote) : void
-  + onExportCsvClick(path : Path) : void
+  + onConsumeClick(bottleId : UUID,\n  note : TastingNote) : void
+  + onExportCsvClick(targetPath : Path) : void
 }
 
 class WineService {
   - repository : WineRepository
   - agingCalculator : AgingCalculator
   + registerWine(wine : WineItem) : WineItem
-  + assignLocation(id : UUID,\n  loc : CellarLocation) : WineItem
-  + consumeWine(id : UUID,\n  note : TastingNote) : WineItem
-  + refreshAllAgingStatuses(\n  refDate : LocalDate) : int
-  + findWinesAtPeak(\n  refDate : LocalDate) : List<WineItem>
+  + assignLocation(bottleId : UUID,\n  newLocation : CellarLocation) : WineItem
+  + consumeWine(bottleId : UUID,\n  note : TastingNote) : WineItem
+  + refreshAllAgingStatuses(\n  referenceDate : LocalDate) : int
+  + findWinesAtPeak(\n  referenceDate : LocalDate) : List<WineItem>
+  + searchWines(query : String) : List<WineItem>
+  + removeBottle(id : UUID) : void
 }
 
 class AgingCalculator {
   + calculateDrinkingWindow(\n  wine : WineItem) : DrinkingWindow
-  + calculateMaturityProgress(\n  wine : WineItem, refDate : LocalDate) : double
-  + evaluateAgingStatus(\n  wine : WineItem, refDate : LocalDate) : BottleStatus
+  + calculateMaturityProgress(wine : WineItem,\n  referenceDate : LocalDate) : double
+  + evaluateAgingStatus(wine : WineItem,\n  referenceDate : LocalDate) : BottleStatus
 }
 
 class DrinkingWindow {
@@ -52,6 +54,9 @@ class PairingResult {
   - wine : WineItem
   - compatibilityScore : int
   - recommendation : String
+  + getWine() : WineItem
+  + getCompatibilityScore() : int
+  + getRecommendation() : String
 }
 
 class WineCsvExporter {
@@ -63,7 +68,7 @@ interface WineRepository <<interface>> {
   + findById(id : UUID) : Optional<WineItem>
   + save(item : WineItem) : WineItem
   + deleteById(id : UUID) : void
-  + isLocationOccupied(\n  loc : CellarLocation, excludeId : UUID) : boolean
+  + isLocationOccupied(location : CellarLocation,\n  excludeBottleId : UUID) : boolean
   + saveAll(items : List<WineItem>) : void
 }
 
@@ -74,6 +79,11 @@ class JsonWineRepositoryImpl {
   - memoryCache : Map<UUID, WineItem>
   - loadFromFile() : void
   - flushToDisk() : void
+}
+
+class CellCollisionException <<exception>> {
+  - location : CellarLocation
+  + getLocation() : CellarLocation
 }
 
 class WineItem {
@@ -88,8 +98,10 @@ class WineItem {
   - status : BottleStatus
   - peakStartDate : LocalDate
   - peakEndDate : LocalDate
-  + isAtPeak(refDate : LocalDate) : boolean
-  + isOverdue(refDate : LocalDate) : boolean
+  - dateAdded : LocalDate
+  - dateConsumed : LocalDate
+  + isAtPeak(referenceDate : LocalDate) : boolean
+  + isOverdue(referenceDate : LocalDate) : boolean
 }
 
 class CellarLocation {
@@ -110,16 +122,17 @@ class TastingNote {
 
 CatalogViewController -right-> WineService
 WineService -right-> AgingCalculator
-AgingCalculator -down..> DrinkingWindow : "«create»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
+AgingCalculator -down..> DrinkingWindow : "«create»"
 
 CatalogViewController -down-> SommelierEngine
 CatalogViewController -down..> WineCsvExporter
-SommelierEngine -down..> PairingResult : "«create»&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;<color:#FFFFFF>.</color>"
+SommelierEngine -down..> PairingResult : "«create»"
 
 WineService -down-> WineRepository
 JsonWineRepositoryImpl .up.|> WineRepository
+JsonWineRepositoryImpl -down..> CellCollisionException : "«throws»"
 
-JsonWineRepositoryImpl "1   " o-down- "   0..*" WineItem
-WineItem "1    " *-down- "    0..1" CellarLocation
-WineItem "1    " *-right- "    0..1" TastingNote
+JsonWineRepositoryImpl "1" o-right- "0..*" WineItem
+WineItem "1" *-down- "0..1" CellarLocation
+WineItem "1" o-down- "0..1" TastingNote
 @enduml
